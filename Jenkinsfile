@@ -87,6 +87,14 @@ pipeline
                 sh 'bash scripts/check-coverage.sh'
             }
         }
+        stage('Docker Build')
+        {
+            steps
+            {
+                sh 'docker build -f src/OpenPayLab.Api/Dockerfile -t openpaylab-api:ci-${BUILD_NUMBER} .'
+                sh 'docker tag openpaylab-api:ci-${BUILD_NUMBER} openpaylab-api:ci'
+            }
+        }
     }
     post
     {
