@@ -4,13 +4,14 @@ FROM jenkins/inbound-agent:jdk21
 # Change to root user to install software
 USER root
 
-# Install the dependencies required by the .NET SDK
+# Install the dependencies required by the .NET SDK and Docker CLI
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     libicu76 \
     curl \
     ca-certificates \
-    gnupg && \
+    gnupg \
+    docker-cli && \
     rm -rf /var/lib/apt/lists/*
 
 # Install and verify the .NET 10.0.403 SDK installer
