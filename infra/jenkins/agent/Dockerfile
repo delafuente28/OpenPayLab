@@ -11,7 +11,8 @@ RUN apt-get update && \
     curl \
     ca-certificates \
     gnupg \
-    docker-cli && \
+    docker-cli \
+    docker-buildx && \
     rm -rf /var/lib/apt/lists/*
 
 # Install and verify the .NET 10.0.403 SDK installer
