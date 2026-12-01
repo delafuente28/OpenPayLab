@@ -111,7 +111,7 @@ pipeline
                 // Wait for the API to become available over HTTP
                 sh '''
                     for attempt in $(seq 1 30); do
-                        if curl -fsS http://127.0.0.1:8081/weatherforecast > /dev/null; then
+                        if curl -fsS http://host.docker.internal:8081/weatherforecast > /dev/null; then
                             echo "API is responding successfully"
                             exit 0
                         fi
