@@ -107,6 +107,23 @@ pipeline
 
                 // Verify that the container is running
                 sh 'docker inspect --format "{{.State.Running}}" openpaylab-api | grep -q true'
+
+                // Wait for the API to become available over HTTP
+                sh '''
+                    for attempt in $(seq 1 30); do
+                        if curl -fsS http://127.0.0.1:8081/weatherforecast > /dev/null; then
+                            echo "API is responding successfully"
+                            exit 0
+                        fi
+
+                        echo "Waiting for API... attempt $attempt/30"
+                        sleep 2
+                    done
+
+                    echo "ERROR: API did not become available"
+                    docker logs openpaylab-api
+                    exit 1
+                '''
             }
         }
     }
