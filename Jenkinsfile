@@ -99,6 +99,15 @@ pipeline
         {
             steps
             {
+                // Preserve the previously deployed image for rollback
+                sh '''
+                    if docker inspect openpaylab-api >/dev/null 2>&1; then
+                        PREVIOUS_IMAGE=$(docker inspect --format '{{.Image}}' openpaylab-api)
+                        docker tag "$PREVIOUS_IMAGE" openpaylab-api:previous
+                        echo "Previous deployment preserved as openpaylab-api:previous"
+                    fi
+                '''
+
                 // Remove the previous deployment, if it exists
                 sh 'docker rm -f openpaylab-api || true'
 
@@ -123,6 +132,21 @@ pipeline
                     echo "ERROR: API did not become available"
                     docker logs openpaylab-api
                     exit 1
+                '''
+
+                // Remove obsolete CI images, keeping current and previous deployments
+                sh '''
+                    CURRENT_IMAGE=$(docker image inspect --format '{{.Id}}' "openpaylab-api:ci-${BUILD_NUMBER}")
+                    PREVIOUS_IMAGE=$(docker image inspect --format '{{.Id}}' openpaylab-api:previous 2>/dev/null || true)
+
+                    for image in $(docker images --format '{{.Repository}}:{{.Tag}}' | grep -E '^openpaylab-api:ci-[0-9]+$' || true); do
+                        IMAGE_ID=$(docker image inspect --format '{{.Id}}' "$image")
+
+                        if [ "$IMAGE_ID" != "$CURRENT_IMAGE" ] && { [ -z "$PREVIOUS_IMAGE" ] || [ "$IMAGE_ID" != "$PREVIOUS_IMAGE" ]; }; then
+                            echo "Removing obsolete image tag: $image"
+                            docker image rm "$image" || echo "WARNING: Could not remove $image"
+                        fi
+                    done
                 '''
             }
         }
