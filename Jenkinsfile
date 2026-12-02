@@ -138,7 +138,7 @@ pipeline
 
                                 if [ "$RUNNING" = "true" ] && \
                                 [ "$CONTAINER_IMAGE" = "$EXPECTED_IMAGE_ID" ] && \
-                                curl -fsS http://host.docker.internal:8081/weatherforecast >/dev/null 2>&1; then
+                                curl -fsS http://host.docker.internal:8081/health >/dev/null 2>&1; then
                                     return 0
                                 fi
                             fi
